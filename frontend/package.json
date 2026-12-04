@@ -1,0 +1,11 @@
+{
+  "name": "eventshield-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "pnpm --filter @eventshield/web dev",
+    "build:web": "pnpm --filter @eventshield/web build",
+    "test:core": "pnpm --filter @eventshield/core test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

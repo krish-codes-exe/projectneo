@@ -7,3 +7,7 @@ data/
 *.db-wal
 *.db-shm
 .pytest_cache/
+frontend/node_modules/
+frontend/**/node_modules/
+frontend/**/dist/
+frontend/.pnpm-store/

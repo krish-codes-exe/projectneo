@@ -10,6 +10,8 @@ from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.auth import AuthManager, hash_pin, optional_actor, require_roles, war_room_viewer
 from app.config import Settings, get_settings
@@ -50,6 +52,7 @@ from app.seed import seed_defaults
 from app.services.analytics import AnalyticsService
 from app.services.notifications import NotificationService
 from app.services.realtime import RealtimeHub
+from app.services.supabase_sync import SupabaseSyncService
 from app.services.tickets import TicketService
 from app.services.timers import TimerScheduler
 from app.services.war_room import WarRoomService
@@ -57,8 +60,34 @@ from app.services.war_room import WarRoomService
 
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     cfg = settings or get_settings()
-    db = Database(cfg.db_path)
+    supabase_sync = SupabaseSyncService(cfg.supabase_url, cfg.supabase_service_role_key)
+    db = Database(cfg.db_path, supabase_sync=supabase_sync)
     seed_defaults(db, cfg)
+
+    if supabase_sync.enabled:
+        with db.connection() as conn:
+            z_rows = [
+                {
+                    "id": r["id"],
+                    "name": r["name"],
+                    "crowd_level": r["crowd_level"],
+                    "adjacent_zones": json.loads(r["adjacent_zones_json"]),
+                }
+                for r in conn.execute("SELECT * FROM zones").fetchall()
+            ]
+            v_rows = [
+                {
+                    "id": r["id"],
+                    "name": r["name"],
+                    "zone": r["zone"],
+                    "status": r["status"],
+                    "phone": r["phone"],
+                    "last_idle_at": r["last_idle_at"],
+                    "updated_at": r["updated_at"],
+                }
+                for r in conn.execute("SELECT * FROM volunteers").fetchall()
+            ]
+        supabase_sync.sync_initial_reference_data(z_rows, v_rows)
 
     realtime = RealtimeHub()
     notifications = NotificationService(db)
@@ -78,6 +107,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             yield
         finally:
             await scheduler.stop()
+            supabase_sync.shutdown()
 
     app = FastAPI(
         title="EventShield Authority Node API",
@@ -108,6 +138,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.state.scheduler = scheduler
     app.state.auth = auth_manager
     app.state.rate_limiter = rate_limiter
+    app.state.supabase_sync = supabase_sync
 
     # ---------- Health & Config ----------
 
@@ -119,6 +150,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "version": "3.0.0",
             "awaiting_period_seconds": cfg.t_feedback_seconds,
             "t_review_seconds": cfg.t_review_seconds,
+            "supabase_enabled": supabase_sync.enabled,
+            "supabase_synced_count": supabase_sync.synced_count,
+            "supabase_last_error": supabase_sync.last_error,
         }
 
     @app.get("/api/config/timers")
@@ -619,6 +653,25 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 await websocket.receive_text()
         except WebSocketDisconnect:
             await realtime.disconnect_room(room_id, websocket)
+
+    # ---------- Integrated Frontend PWA (Single-Origin Serving) ----------
+
+    dist_dir = cfg.frontend_dist_dir.resolve()
+    index_html = dist_dir / "index.html"
+    if dist_dir.is_dir() and index_html.is_file():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_frontend(full_path: str):
+            if full_path == "api" or full_path.startswith("api/") or full_path == "ws" or full_path.startswith("ws/"):
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+            if full_path:
+                candidate = (dist_dir / full_path).resolve()
+                if candidate.is_relative_to(dist_dir) and candidate.is_file():
+                    return FileResponse(candidate)
+            return FileResponse(index_html)
 
     return app
 

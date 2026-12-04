@@ -75,6 +75,12 @@ class Settings:
 
     supabase_url: str = os.getenv("SUPABASE_URL", "")
     supabase_service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    frontend_dist_dir: Path = Path(
+        os.getenv(
+            "ES_FRONTEND_DIST",
+            str(Path(__file__).resolve().parent.parent / "frontend" / "apps" / "web" / "dist"),
+        )
+    )
 
 
 def get_settings() -> Settings:
