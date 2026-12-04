@@ -13,13 +13,26 @@ Authority Node backend implementing **EventShield Incident Workflow v3**, design
 - **War Room Side Channel**: One room per ticket (shared for merged duplicates), auto-opened for `P1` or manually by commanders, E2EE ciphertext chat + `ROOM_UPDATE` offline packets, expiring signed observer links (timeline only, no chat), and closed/archived automatically when the ticket closes.
 - **Reporter No-Login Tracking & Advisory Feedback (C2)**: Rate-limited `/api/track/{ticket_id}` returns plain-language status without exposing phone numbers, photos, or volunteer identities. Feedback never changes ticket state.
 
-## Quick Start
+## Quick Start (Integrated Frontend + Backend)
+
+1. Install Python dependencies and run the Authority Node (serves both API/WebSockets and the built frontend PWA):
 
 ```bash
+pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Interactive OpenAPI docs: `http://localhost:8000/docs`
+- Web App: `http://localhost:8000/` (SOS form, Public Tracker `/track`, QR Posters `/posters`, Staff Login `/login`, Commander Dashboard `/dashboard`, Responder Tasks `/responder`)
+- Interactive OpenAPI docs: `http://localhost:8000/docs`
+
+2. Optional Frontend Development Server (with hot reload proxying `/api` and `/ws` to port `8000`):
+
+```bash
+cd frontend
+pnpm install
+pnpm dev        # starts Vite at http://localhost:5173
+pnpm build:web  # rebuilds frontend/apps/web/dist served by FastAPI
+```
 
 ## Seeded Demo Actors (`POST /api/auth/login`)
 

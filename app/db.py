@@ -9,7 +9,10 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator, Optional
+from typing import TYPE_CHECKING, Any, Iterator, Optional
+
+if TYPE_CHECKING:
+    from app.services.supabase_sync import SupabaseSyncService
 
 
 def utc_now() -> datetime:
@@ -38,15 +41,20 @@ def parse_iso(raw: Optional[str]) -> Optional[datetime]:
 class Database:
     """Thread-safe SQLite database wrapper for the Authority Node."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, supabase_sync: Optional["SupabaseSyncService"] = None) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self.supabase_sync = supabase_sync
+        self._tx_depth = 0
+        self._pending_ticket_ids: set[str] = set()
+        self._pending_events: list[dict[str, Any]] = []
         self._init_schema()
 
     @contextmanager
     def connection(self) -> Iterator[sqlite3.Connection]:
         with self._lock:
+            self._tx_depth += 1
             conn = sqlite3.connect(str(self.db_path), check_same_thread=False, timeout=30.0)
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA foreign_keys = ON;")
@@ -54,10 +62,23 @@ class Database:
             try:
                 yield conn
                 conn.commit()
+                if self._tx_depth == 1 and self.supabase_sync and self.supabase_sync.enabled:
+                    for tid in list(self._pending_ticket_ids):
+                        trow = conn.execute("SELECT * FROM tickets WHERE id = ?", (tid,)).fetchone()
+                        if trow:
+                            self.supabase_sync.sync_ticket_row(dict(trow))
+                    for ev in self._pending_events:
+                        self.supabase_sync.sync_event(ev)
+                    self._pending_ticket_ids.clear()
+                    self._pending_events.clear()
             except Exception:
                 conn.rollback()
+                if self._tx_depth == 1:
+                    self._pending_ticket_ids.clear()
+                    self._pending_events.clear()
                 raise
             finally:
+                self._tx_depth -= 1
                 conn.close()
 
     def _init_schema(self) -> None:
@@ -298,7 +319,7 @@ class Database:
                 payload_str,
             ),
         )
-        return {
+        event_dict = {
             "event_id": event_id,
             "ticket_id": ticket_id,
             "seq": next_seq,
@@ -316,3 +337,7 @@ class Database:
             "received_late": received_late,
             "payload": payload or {},
         }
+        if self.supabase_sync and self.supabase_sync.enabled:
+            self._pending_ticket_ids.add(ticket_id)
+            self._pending_events.append(event_dict)
+        return event_dict
