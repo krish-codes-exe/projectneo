@@ -44,17 +44,22 @@ export function ResponderTasksPage() {
   ) {
     return (
       <main className="mx-auto max-w-lg px-4 py-10">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-          <ShieldAlert className="mx-auto h-10 w-10 text-blue-600" />
-          <h1 className="mt-3 text-lg font-bold text-slate-900">
+        <div className="ink-card p-6 text-center">
+          <span className="ink-btn mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#4667E8] text-white">
+            <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h1 className="mt-3 text-lg font-extrabold text-[#25282C]">
             Responder Login Required
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Sign in as a Volunteer (<code>vol_1</code> / <code>2222</code>) or Internal Department (<code>dept_med</code> / <code>3333</code>).
+          <p className="mt-1 text-xs text-[#565B63]">
+            Sign in as a Volunteer (<code className="font-mono-dm">vol_1</code> /{' '}
+            <code className="font-mono-dm">2222</code>) or Internal Department (
+            <code className="font-mono-dm">dept_med</code> /{' '}
+            <code className="font-mono-dm">3333</code>).
           </p>
           <Link
             to="/login"
-            className="mt-4 inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+            className="ink-btn mt-4 inline-flex items-center justify-center rounded-xl bg-[#4667E8] px-5 py-2.5 text-xs font-bold text-white"
           >
             Go to Staff Login
           </Link>
@@ -94,30 +99,30 @@ export function ResponderTasksPage() {
     <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            {t('responderTasks')}
+          <h1 className="text-2xl font-extrabold text-[#25282C]">
+            <span className="hand-underline">{t('responderTasks')}</span>
           </h1>
-          <p className="text-xs text-slate-500">
-            Signed in as <strong>{session.name}</strong> ({session.role})
+          <p className="font-mono-dm mt-1 text-xs text-[#565B63]">
+            Signed in as <strong className="text-[#25282C]">{session.name}</strong> ({session.role})
           </p>
         </div>
 
         {isVolunteer && myVol && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
-            <span className="font-semibold text-slate-600">Status:</span>
+          <div className="ink-card-sm flex flex-wrap items-center gap-2 bg-[#FFFDF8] px-3 py-2 text-xs">
+            <span className="font-bold text-[#25282C]">Status:</span>
             {(['FREE', 'BUSY', 'OFFLINE'] as VolunteerStatus[]).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => void updateMyVolunteerStatus(st, myVol.zone)}
-                className={`rounded-lg px-2.5 py-1 font-bold ${
+                className={`font-mono-dm rounded-lg border border-[#25282C] px-2.5 py-1 text-[11px] font-medium ${
                   myVol.status === st
                     ? st === 'FREE'
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-[#368564] text-white'
                       : st === 'BUSY'
-                        ? 'bg-amber-500 text-white'
-                        : 'bg-slate-700 text-white'
-                    : 'bg-slate-100 text-slate-600'
+                        ? 'bg-[#F6D96F] text-[#25282C]'
+                        : 'bg-[#25282C] text-white'
+                    : 'bg-[#FAF5EA] text-[#25282C]'
                 }`}
               >
                 {st}
@@ -129,7 +134,7 @@ export function ResponderTasksPage() {
               onChange={(e) =>
                 void updateMyVolunteerStatus(myVol.status, e.target.value)
               }
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+              className="ink-input font-mono-dm px-2 py-1 text-xs font-medium"
             >
               {zones.map((z) => (
                 <option key={z.id} value={z.id}>
@@ -142,55 +147,55 @@ export function ResponderTasksPage() {
       </div>
 
       {(error || actionError) && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+        <div
+          role="alert"
+          className="ink-card-sm bg-[#FDE4DF] p-3 text-xs font-bold text-[#25282C]"
+        >
           {actionError || error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="ink-card p-8 text-center text-sm text-[#565B63]">
           Loading responder tasks...
         </div>
       ) : visibleTickets.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="ink-card p-8 text-center text-sm font-medium text-[#565B63]">
           No active tasks assigned to you right now.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {visibleTickets.map((tk) => {
             const isBusy = busyId === tk.id;
             return (
-              <div
-                key={tk.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-              >
+              <div key={tk.id} className="ink-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg bg-slate-900 px-2 py-0.5 text-xs font-bold text-white">
+                    <span className="font-mono-dm rounded-lg border border-[#25282C] bg-[#25282C] px-2 py-0.5 text-xs font-medium text-white">
                       {tk.zone}
                     </span>
-                    <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-800">
+                    <span className="font-mono-dm rounded border border-[#25282C] bg-[#DBEAFE] px-2 py-0.5 text-xs font-medium text-[#25282C]">
                       {tk.priority} • {tk.type.replace(/_/g, ' ')}
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                    <span className="font-mono-dm rounded-full border border-[#25282C] bg-[#FAF5EA] px-2.5 py-0.5 text-xs font-medium text-[#25282C]">
                       {tk.status}
                     </span>
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="font-mono-dm text-xs text-[#565B63]">
                     {new Date(tk.ts_authority).toLocaleTimeString()}
                   </span>
                 </div>
 
                 {(tk.landmark || tk.description) && (
-                  <p className="mt-2 text-sm text-slate-800">
-                    {tk.landmark ? `${tk.landmark}: ` : ''}
+                  <p className="mt-2.5 text-sm text-[#25282C]">
+                    {tk.landmark ? <strong>{tk.landmark}: </strong> : ''}
                     {tk.description}
                   </p>
                 )}
 
                 {tk.contact_ref && (
-                  <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
-                    <Phone className="h-3.5 w-3.5" />
+                  <div className="font-mono-dm mt-2 inline-flex items-center gap-2 rounded-lg border border-[#25282C] bg-[#B7D6C4] px-3 py-1.5 text-xs font-medium text-[#25282C]">
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reporter phone: {tk.contact_ref}</span>
                   </div>
                 )}
@@ -201,9 +206,9 @@ export function ResponderTasksPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void runAction(tk.id, () => acceptTicket(tk.id))}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                      className="ink-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#2F70D8] px-4 py-2 text-xs font-bold text-white"
                     >
-                      <UserCheck className="h-4 w-4" />
+                      <UserCheck className="h-4 w-4" aria-hidden="true" />
                       Accept Assignment
                     </button>
                     <button
@@ -214,9 +219,9 @@ export function ResponderTasksPage() {
                           declineTicket(tk.id, 'Volunteer unavailable')
                         )
                       }
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="ink-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#FFFDF8] px-4 py-2 text-xs font-bold text-[#25282C]"
                     >
-                      <ThumbsDown className="h-4 w-4" />
+                      <ThumbsDown className="h-4 w-4 text-[#F06E57]" aria-hidden="true" />
                       Decline
                     </button>
                   </div>
@@ -241,9 +246,9 @@ export function ResponderTasksPage() {
                               )
                             )
                           }
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                          className="ink-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#368564] px-4 py-2 text-xs font-bold text-white"
                         >
-                          <CheckCircle2 className="h-4 w-4" />
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                           Confirm {dept} Dispatch
                         </button>
                       </div>
@@ -251,15 +256,16 @@ export function ResponderTasksPage() {
                   )}
 
                 {!tk.locked && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t-2 border-dashed border-[#25282C]/20 pt-3">
                     <input
                       type="text"
+                      aria-label="On-site note"
                       placeholder="Add on-site note..."
                       value={noteInput[tk.id] ?? ''}
                       onChange={(e) =>
                         setNoteInput((prev) => ({ ...prev, [tk.id]: e.target.value }))
                       }
-                      className="min-h-[36px] flex-1 rounded-xl border border-slate-300 px-3 text-xs"
+                      className="ink-input min-h-[36px] flex-1 px-3 text-xs"
                     />
                     <button
                       type="button"
@@ -272,17 +278,17 @@ export function ResponderTasksPage() {
                           setNoteInput((prev) => ({ ...prev, [tk.id]: '' }));
                         });
                       }}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      className="ink-btn inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-[#FFFDF8] px-3 text-xs font-bold text-[#25282C]"
                     >
-                      <StickyNote className="h-3.5 w-3.5" />
+                      <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
                       Save Note
                     </button>
                     <button
                       type="button"
                       onClick={() => setWarRoomTicketId(tk.id)}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800 hover:bg-blue-100"
+                      className="ink-btn inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-[#F6D96F] px-3 text-xs font-bold text-[#25282C]"
                     >
-                      <MessageSquare className="h-3.5 w-3.5" />
+                      <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                       War Room
                     </button>
                   </div>
@@ -294,6 +300,7 @@ export function ResponderTasksPage() {
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <input
                         type="text"
+                        aria-label="Resolution notes"
                         placeholder="Resolution notes..."
                         value={resolveInput[tk.id] ?? ''}
                         onChange={(e) =>
@@ -302,7 +309,7 @@ export function ResponderTasksPage() {
                             [tk.id]: e.target.value,
                           }))
                         }
-                        className="min-h-[38px] flex-1 rounded-xl border border-slate-300 px-3 text-xs"
+                        className="ink-input min-h-[38px] flex-1 px-3 text-xs"
                       />
                       <button
                         type="button"
@@ -316,9 +323,9 @@ export function ResponderTasksPage() {
                             )
                           )
                         }
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="ink-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#368564] px-4 py-2 text-xs font-bold text-white"
                       >
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         Submit Resolution
                       </button>
                     </div>

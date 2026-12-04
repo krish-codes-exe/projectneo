@@ -12,6 +12,12 @@ const DEMO_ACTORS = [
   { actorId: 'dept_sec', pin: '3333', label: 'Security/IT — BACKSTAGE (dept_sec • PIN 3333)', role: 'INTERNAL_DEPT' },
 ];
 
+const ROLE_CHIP: Record<string, string> = {
+  COMMANDER: 'bg-[#2F70D8] text-white',
+  VOLUNTEER: 'bg-[#7057D9] text-white',
+  INTERNAL_DEPT: 'bg-[#368564] text-white',
+};
+
 export function LoginPage() {
   const { signInActor } = useEventShield();
   const navigate = useNavigate();
@@ -55,66 +61,74 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-8">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <KeyRound className="h-5 w-5" />
+      <div className="ink-card p-6">
+        <div className="flex items-center gap-3">
+          <span className="ink-btn flex h-10 w-10 items-center justify-center rounded-xl bg-[#4667E8] text-white">
+            <KeyRound className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">Authority Staff Login</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-lg font-extrabold text-[#25282C]">Authority Staff Login</h1>
+            <p className="text-xs text-[#565B63]">
               Commander, Volunteer, or Internal Department PIN login
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            role="alert"
+            className="ink-card-sm mt-4 flex items-start gap-2 bg-[#FDE4DF] p-3 text-xs font-semibold text-[#25282C]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F06E57]" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="login-actor" className="block text-xs font-bold text-[#25282C]">
               Actor ID
             </label>
             <input
+              id="login-actor"
               type="text"
               required
               value={actorId}
               onChange={(e) => setActorId(e.target.value)}
               placeholder="cmd_lead, vol_1, dept_med..."
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input font-mono-dm mt-1 w-full px-3 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="login-pin" className="block text-xs font-bold text-[#25282C]">
               PIN
             </label>
             <input
+              id="login-pin"
               type="password"
               required
               value={pin}
               onChange={(e) => setPin(e.target.value)}
               placeholder="••••"
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input font-mono-dm mt-1 w-full px-3 py-2.5 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="min-h-[44px] w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+            className="ink-btn min-h-[44px] w-full rounded-xl bg-[#4667E8] px-4 py-2.5 text-sm font-bold text-white"
           >
             {loading ? 'Signing in...' : 'Sign in to Authority Node'}
           </button>
         </form>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <Shield className="h-3.5 w-3.5 text-blue-600" />
-            <span>Seeded Demo Actors (1-Click Login)</span>
+        <div className="mt-5 border-t-2 border-dashed border-[#25282C]/25 pt-4">
+          <div className="mb-2.5 flex items-center justify-between text-xs font-bold text-[#25282C]">
+            <span className="inline-flex items-center gap-1.5">
+              <Shield className="h-3.5 w-3.5 text-[#4667E8]" aria-hidden="true" />
+              Seeded Demo Actors (1-Click Login)
+            </span>
+            <span className="font-hand text-base text-[#565B63]">tap to enter</span>
           </div>
           <div className="grid gap-2">
             {DEMO_ACTORS.map((actor) => (
@@ -123,9 +137,16 @@ export function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => void handleQuickLogin(actor.actorId, actor.pin)}
-                className="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+                className="ink-btn flex min-h-[38px] items-center justify-between gap-2 rounded-xl bg-[#FAF5EA] px-3 py-2 text-left text-xs font-semibold text-[#25282C]"
               >
-                {actor.label}
+                <span>{actor.label}</span>
+                <span
+                  className={`font-mono-dm shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                    ROLE_CHIP[actor.role] ?? 'bg-[#25282C] text-white'
+                  }`}
+                >
+                  {actor.role}
+                </span>
               </button>
             ))}
           </div>

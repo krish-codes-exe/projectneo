@@ -12,16 +12,16 @@ interface VenueMapProps {
 }
 
 const PULSE_COLORS: Record<ZonePulseLevel, { fill: string; stroke: string; text: string }> = {
-  CALM: { fill: '#EFF6FF', stroke: '#93C5FD', text: '#1E3A8A' },
-  BUSY: { fill: '#DBEAFE', stroke: '#2563EB', text: '#1E40AF' },
-  ALERT: { fill: '#FEF3C7', stroke: '#D97706', text: '#92400E' },
-  CRITICAL: { fill: '#FEE2E2', stroke: '#DC2626', text: '#991B1B' },
+  CALM: { fill: '#FFFDF8', stroke: '#25282C', text: '#25282C' },
+  BUSY: { fill: '#DBEAFE', stroke: '#2F70D8', text: '#1E3A8A' },
+  ALERT: { fill: '#F6D96F', stroke: '#25282C', text: '#25282C' },
+  CRITICAL: { fill: '#FDE4DF', stroke: '#F06E57', text: '#991B1B' },
 };
 
 const CROWD_DOT: Record<string, string> = {
-  GREEN: '#10B981',
-  AMBER: '#F59E0B',
-  RED: '#EF4444',
+  GREEN: '#368564',
+  AMBER: '#F6D96F',
+  RED: '#F06E57',
 };
 
 export function VenueMap({
@@ -74,7 +74,7 @@ export function VenueMap({
       zoneCenters.set(z.id, [yTop + 41, xLeft + 41]);
     }
 
-    // Draw adjacency graph edges first
+    // Draw adjacency graph edges with dashed ink lines
     const drawnEdges = new Set<string>();
     for (const z of zones) {
       const c1 = zoneCenters.get(z.id);
@@ -86,9 +86,9 @@ export function VenueMap({
         if (!c2) continue;
         drawnEdges.add(edgeKey);
         L.polyline([c1, c2], {
-          color: '#CBD5E1',
+          color: '#565B63',
           weight: 2,
-          dashArray: '4 4',
+          dashArray: '5 5',
         }).addTo(layer);
       }
     }
@@ -109,10 +109,10 @@ export function VenueMap({
       const isSelected = selectedZone === z.id;
 
       const rect = L.rectangle(rectBounds, {
-        color: isSelected ? '#0F172A' : style.stroke,
-        weight: isSelected ? 3 : 2,
+        color: isSelected ? '#4667E8' : style.stroke,
+        weight: isSelected ? 3.5 : 2,
         fillColor: style.fill,
-        fillOpacity: 0.94,
+        fillOpacity: 0.96,
       });
 
       rect.on('click', () => {
@@ -120,10 +120,10 @@ export function VenueMap({
       });
 
       rect.bindTooltip(
-        `<div style="font-family: system-ui, sans-serif; min-width: 130px;">
-          <div style="font-weight: 700; color: #0F172A;">${z.name}</div>
-          <div style="font-size: 11px; color: #475569;">ID: ${z.id} • Crowd: ${z.crowd_level}</div>
-          <div style="font-size: 11px; color: ${style.text}; font-weight: 600;">
+        `<div style="font-family: Manrope, system-ui, sans-serif; min-width: 140px; color:#25282C;">
+          <div style="font-weight: 800;">${z.name}</div>
+          <div style="font-family: 'DM Mono', monospace; font-size: 11px; color: #565B63;">ID: ${z.id} • Crowd: ${z.crowd_level}</div>
+          <div style="font-size: 11px; color: ${style.text}; font-weight: 700;">
             Pulse: ${level} (${activeCount} active)
           </div>
         </div>`,
@@ -131,16 +131,16 @@ export function VenueMap({
       );
 
       const center: L.LatLngExpression = [yTop + 41, xLeft + 41];
-      const dotColor = CROWD_DOT[z.crowd_level] ?? '#10B981';
+      const dotColor = CROWD_DOT[z.crowd_level] ?? '#368564';
       const shortLabel = z.id.replace('_', ' ');
       const marker = L.marker(center, {
         interactive: false,
         icon: L.divIcon({
           className: 'eventshield-zone-label',
           html: `<div style="text-align:center; pointer-events:none; transform:translate(-50%,-50%); width:78px;">
-            <div style="font-weight:700; font-size:10px; line-height:1.15; color:#0F172A;">${shortLabel}</div>
-            <div style="margin-top:2px; display:inline-flex; align-items:center; gap:3px; font-size:9px; font-weight:700; color:${style.text};">
-              <span style="display:inline-block; width:6px; height:6px; border-radius:9999px; background:${dotColor};"></span>
+            <div style="font-weight:800; font-size:10px; line-height:1.15; color:#25282C;">${shortLabel}</div>
+            <div style="margin-top:2px; display:inline-flex; align-items:center; gap:3px; font-family:'DM Mono',monospace; font-size:9px; font-weight:600; color:${style.text};">
+              <span style="display:inline-block; width:7px; height:7px; border-radius:9999px; border:1px solid #25282C; background:${dotColor};"></span>
               ${level}${activeCount > 0 ? ` (${activeCount})` : ''}
             </div>
           </div>`,
@@ -154,19 +154,27 @@ export function VenueMap({
   }, [zones, pulses, selectedZone, onSelectZone]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
-        <h2 className="text-sm font-semibold text-slate-900">
+    <div className="ink-card relative z-0 isolate overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#25282C] bg-[#FAF5EA] px-4 py-2.5">
+        <h2 className="text-sm font-extrabold text-[#25282C]">
           Venue Zone Graph ({zones.length} Zones)
         </h2>
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-          <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-900">CALM</span>
-          <span className="rounded bg-blue-100 px-2 py-0.5 text-blue-800">BUSY</span>
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-800">ALERT</span>
-          <span className="rounded bg-red-100 px-2 py-0.5 text-red-800">CRITICAL</span>
+        <div className="font-mono-dm flex flex-wrap items-center gap-1.5 text-[10px] font-medium">
+          <span className="rounded border border-[#25282C] bg-[#FFFDF8] px-1.5 py-0.5 text-[#25282C]">
+            CALM
+          </span>
+          <span className="rounded border border-[#25282C] bg-[#DBEAFE] px-1.5 py-0.5 text-[#1E3A8A]">
+            BUSY
+          </span>
+          <span className="rounded border border-[#25282C] bg-[#F6D96F] px-1.5 py-0.5 text-[#25282C]">
+            ALERT
+          </span>
+          <span className="rounded border border-[#25282C] bg-[#FDE4DF] px-1.5 py-0.5 text-[#991B1B]">
+            CRITICAL
+          </span>
         </div>
       </div>
-      <div ref={containerRef} className="h-[340px] w-full bg-slate-50 sm:h-[390px]" />
+      <div ref={containerRef} className="relative z-0 h-[340px] w-full bg-[#EDE7D8] sm:h-[390px]" />
     </div>
   );
 }

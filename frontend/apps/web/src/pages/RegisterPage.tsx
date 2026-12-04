@@ -64,23 +64,23 @@ export function RegisterPage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="ink-card p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <UserPlus className="h-5 w-5" />
+          <span className="ink-btn flex h-10 w-10 items-center justify-center rounded-xl bg-[#4667E8] text-white">
+            <UserPlus className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">
+            <h1 className="text-lg font-extrabold text-[#25282C]">
               Attendee Safety Check-In
             </h1>
-            <p className="text-xs text-slate-500">
-              Zone {zone} • Phone is attached privately for responders only
+            <p className="font-mono-dm text-[11px] text-[#565B63]">
+              Zone {zone} • Phone attached privately for responders only
             </p>
           </div>
         </div>
 
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-900">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+        <div className="ink-card-sage mt-4 flex items-start gap-2.5 p-3 text-xs text-[#25282C]">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#368564]" aria-hidden="true" />
           <p>
             <strong>Privacy guarantee:</strong> Your contact phone is stored separately
             from the core emergency packet and revealed only to the Commander and the
@@ -89,47 +89,52 @@ export function RegisterPage() {
         </div>
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            role="alert"
+            className="ink-card-sm mt-3 flex items-start gap-2 bg-[#FDE4DF] p-3 text-xs font-semibold text-[#25282C]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F06E57]" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="reg-name" className="block text-xs font-bold text-[#25282C]">
               Full Name
             </label>
             <input
+              id="reg-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Aarav Sharma"
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input mt-1 w-full px-3 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="reg-phone" className="block text-xs font-bold text-[#25282C]">
               Mobile Phone (for responder callback)
             </label>
             <input
+              id="reg-phone"
               type="tel"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 98765 43210"
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input mt-1 w-full px-3 py-2.5 text-sm"
             />
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border-2 border-[#25282C]/35 bg-[#FAF5EA] p-3 text-xs text-[#25282C]">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
+              className="mt-0.5 h-4 w-4 accent-[#4667E8]"
             />
             <span>
               I consent to sharing my phone number with verified EventShield
@@ -140,22 +145,22 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-[46px] w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+            className="ink-btn min-h-[46px] w-full rounded-xl bg-[#4667E8] px-4 py-2.5 text-sm font-bold text-white"
           >
             {submitting ? 'Saving...' : 'Save Contact & Continue to SOS'}
           </button>
         </form>
 
-        <div className="mt-4 border-t border-slate-100 pt-3 text-center">
+        <div className="mt-4 border-t-2 border-dashed border-[#25282C]/25 pt-3 text-center">
           <button
             type="button"
             disabled={submitting}
             onClick={() => void handleAnonymous()}
-            className="text-xs font-medium text-slate-500 underline hover:text-slate-700"
+            className="text-xs font-bold text-[#4667E8] underline hover:text-[#25282C]"
           >
             {t('reportAnon')}
           </button>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="font-hand mt-1 text-base text-[#565B63]">
             Registered reporters help responders reach you faster.
           </p>
         </div>

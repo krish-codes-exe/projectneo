@@ -36,23 +36,23 @@ function DeliveryBadge({
 }) {
   if (entry.state === 'ACKED') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-        <CheckCircle2 className="h-3.5 w-3.5" />
+      <span className="font-mono-dm inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#B7D6C4] px-2.5 py-0.5 text-[11px] font-medium text-[#25282C]">
+        <CheckCircle2 className="h-3.5 w-3.5 text-[#368564]" aria-hidden="true" />
         {t('delivered')}
       </span>
     );
   }
   if (entry.state === 'SENT') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-        <Send className="h-3.5 w-3.5" />
+      <span className="font-mono-dm inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#DBEAFE] px-2.5 py-0.5 text-[11px] font-medium text-[#25282C]">
+        <Send className="h-3.5 w-3.5 text-[#2F70D8]" aria-hidden="true" />
         {t('sent')}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
-      <Clock className="h-3.5 w-3.5" />
+    <span className="font-mono-dm inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#F6D96F] px-2.5 py-0.5 text-[11px] font-medium text-[#25282C]">
+      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
       {t('savedOnPhone')}
     </span>
   );
@@ -147,30 +147,42 @@ export function SosFormPage() {
 
   return (
     <main className="mx-auto max-w-lg px-4 py-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-3 flex items-center justify-between px-1">
+        <span className="font-mono-dm inline-flex items-center gap-1.5 rounded-full border border-[#25282C] bg-[#7057D9] px-2.5 py-0.5 text-[11px] font-medium text-white">
+          01 • CAPTURE
+        </span>
+        <span className="font-hand text-lg font-semibold text-[#25282C]">
+          Built for the messy moments.
+        </span>
+      </div>
+
+      <div className="ink-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-            <MapPin className="h-3.5 w-3.5" />
+          <div className="font-mono-dm inline-flex items-center gap-1.5 rounded-full border border-[#25282C] bg-[#FAF5EA] px-3 py-1 text-xs font-medium text-[#25282C]">
+            <MapPin className="h-3.5 w-3.5 text-[#7057D9]" aria-hidden="true" />
             <span>{activeZoneName}</span>
           </div>
 
           <Link
             to={`/register?zone=${encodeURIComponent(zone)}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#4667E8] hover:underline"
           >
-            <UserPlus className="h-3.5 w-3.5" />
+            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
             {session?.profile ? session.profile.name : 'Add Contact Info'}
           </Link>
         </div>
 
-        <h1 className="mt-3 text-xl font-bold text-slate-900">
-          {t('sosTitle')}
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#25282C]">
+          <span className="hand-underline">{t('sosTitle')}</span>
         </h1>
-        <p className="text-xs text-slate-500">{t('sosSubtitle')}</p>
+        <p className="mt-1 text-xs text-[#565B63]">{t('sosSubtitle')}</p>
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div
+            role="alert"
+            className="ink-card-sm mt-3 flex items-start gap-2 bg-[#FDE4DF] p-3 text-xs font-semibold text-[#25282C]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F06E57]" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -178,13 +190,14 @@ export function SosFormPage() {
         <form onSubmit={handleSend} className="mt-4 space-y-4">
           {/* Zone selector (populated from /api/zones) */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label htmlFor="sos-zone" className="block text-xs font-bold text-[#25282C]">
               Venue Zone
             </label>
             <select
+              id="sos-zone"
               value={zone}
               onChange={(e) => setZone(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input mt-1 w-full px-3 py-2 text-sm font-semibold"
             >
               {zones.length > 0 ? (
                 zones.map((z) => (
@@ -206,13 +219,19 @@ export function SosFormPage() {
                 setSelectedType('MEDICAL');
                 setIsOtherSelected(false);
               }}
-              className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-3 text-xs font-bold transition ${
+              aria-pressed={selectedType === 'MEDICAL' && !isOtherSelected}
+              className={`ink-btn flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-xs font-extrabold ${
                 selectedType === 'MEDICAL' && !isOtherSelected
-                  ? 'border-red-600 bg-red-50 text-red-800 shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  ? 'bg-[#F06E57] text-white'
+                  : 'bg-[#FAF5EA] text-[#25282C]'
               }`}
             >
-              <HeartPulse className="h-6 w-6 text-red-600" />
+              <HeartPulse
+                className={`h-6 w-6 ${
+                  selectedType === 'MEDICAL' && !isOtherSelected ? 'text-white' : 'text-[#F06E57]'
+                }`}
+                aria-hidden="true"
+              />
               <span>{t('medical')}</span>
             </button>
 
@@ -222,13 +241,19 @@ export function SosFormPage() {
                 setSelectedType('FIRE_SMOKE');
                 setIsOtherSelected(false);
               }}
-              className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-3 text-xs font-bold transition ${
+              aria-pressed={selectedType === 'FIRE_SMOKE' && !isOtherSelected}
+              className={`ink-btn flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-xs font-extrabold ${
                 selectedType === 'FIRE_SMOKE' && !isOtherSelected
-                  ? 'border-red-600 bg-red-50 text-red-800 shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  ? 'bg-[#F06E57] text-white'
+                  : 'bg-[#FAF5EA] text-[#25282C]'
               }`}
             >
-              <Flame className="h-6 w-6 text-red-600" />
+              <Flame
+                className={`h-6 w-6 ${
+                  selectedType === 'FIRE_SMOKE' && !isOtherSelected ? 'text-white' : 'text-[#F06E57]'
+                }`}
+                aria-hidden="true"
+              />
               <span>{t('fire')}</span>
             </button>
 
@@ -238,13 +263,14 @@ export function SosFormPage() {
                 setSelectedType('SECURITY');
                 setIsOtherSelected(false);
               }}
-              className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-3 text-xs font-bold transition ${
+              aria-pressed={selectedType === 'SECURITY' && !isOtherSelected}
+              className={`ink-btn flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-xs font-extrabold ${
                 selectedType === 'SECURITY' && !isOtherSelected
-                  ? 'border-amber-600 bg-amber-50 text-amber-900 shadow-xs'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  ? 'bg-[#F6D96F] text-[#25282C]'
+                  : 'bg-[#FAF5EA] text-[#25282C]'
               }`}
             >
-              <ShieldAlert className="h-6 w-6 text-amber-600" />
+              <ShieldAlert className="h-6 w-6 text-[#25282C]" aria-hidden="true" />
               <span>{t('security')}</span>
             </button>
           </div>
@@ -259,14 +285,15 @@ export function SosFormPage() {
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setSelectedType(item.type);
                     setIsOtherSelected(Boolean(item.isOther));
                   }}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  className={`ink-btn font-mono-dm rounded-full px-3 py-1 text-[11px] font-medium ${
                     active
-                      ? 'border-blue-600 bg-blue-50 text-blue-800'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'bg-[#7057D9] text-white'
+                      : 'bg-[#FFFDF8] text-[#25282C]'
                   }`}
                 >
                   {item.label}
@@ -277,64 +304,71 @@ export function SosFormPage() {
 
           <div className="grid gap-2.5 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="sos-name" className="block text-xs font-bold text-[#25282C]">
                 Your Name
               </label>
               <input
+                id="sos-name"
                 type="text"
                 maxLength={80}
                 value={reporterName}
                 onChange={(e) => setReporterName(e.target.value)}
                 placeholder="Enter your full name"
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="ink-input mt-1 w-full px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Callback Phone <span className="text-red-600">*</span>
+              <label htmlFor="sos-phone" className="block text-xs font-bold text-[#25282C]">
+                Callback Phone <span className="text-[#F06E57]">*</span>
               </label>
               <input
+                id="sos-phone"
                 type="tel"
                 required
                 maxLength={32}
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="ink-input mt-1 w-full px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs text-slate-500">
+            <label htmlFor="sos-landmark" className="block text-xs font-semibold text-[#565B63]">
               Landmark (optional)
             </label>
             <input
+              id="sos-landmark"
               type="text"
               maxLength={120}
               value={landmark}
               onChange={(e) => setLandmark(e.target.value)}
               placeholder="Near water kiosk..."
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input mt-1 w-full px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span className={isOtherSelected ? 'font-semibold text-slate-700' : ''}>
+            <div className="flex items-center justify-between text-xs text-[#565B63]">
+              <label
+                htmlFor="sos-note"
+                className={isOtherSelected ? 'font-bold text-[#25282C]' : 'font-medium'}
+              >
                 {isOtherSelected ? (
                   <>
-                    Describe your issue <span className="text-red-600">*</span>
+                    Describe your issue <span className="text-[#F06E57]">*</span>
                   </>
                 ) : (
                   'Optional details (no names or phone numbers)'
                 )}
-              </span>
-              <span>
+              </label>
+              <span className="font-mono-dm">
                 {note.length}/{MAX_PAYLOAD_CHARS}
               </span>
             </div>
             <textarea
+              id="sos-note"
               rows={isOtherSelected ? 3 : 2}
               required={isOtherSelected}
               maxLength={MAX_PAYLOAD_CHARS}
@@ -345,42 +379,43 @@ export function SosFormPage() {
                   ? 'Please describe your issue clearly...'
                   : t('notePlaceholder')
               }
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="ink-input mt-1 w-full px-3 py-2 text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={sending}
-            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-red-600 px-5 py-3.5 text-base font-bold text-white shadow-sm hover:bg-red-700 disabled:opacity-60"
+            className="ink-btn flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#F06E57] px-5 py-3.5 text-base font-extrabold text-white"
           >
-            <Send className="h-5 w-5" />
+            <Send className="h-5 w-5" aria-hidden="true" />
             {sending ? 'Saving...' : t('sendSos')}
           </button>
         </form>
 
         {lastEntry && (
-          <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div className="ink-card-sm mt-4 space-y-2 bg-[#FAF5EA] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs text-slate-700">
-                Ticket <code className="font-mono">{lastEntry.packet.id.slice(0, 12)}</code>
+              <div className="text-xs font-semibold text-[#25282C]">
+                Ticket <code className="font-mono-dm">{lastEntry.packet.id.slice(0, 12)}</code>
               </div>
               <DeliveryBadge entry={lastEntry} t={t} />
             </div>
 
             {lastAck && (
-              <div className="space-y-1 text-xs text-slate-700">
+              <div className="space-y-1 text-xs text-[#25282C]">
                 <div>
-                  <strong>Priority:</strong> {lastAck.priority} (score{' '}
-                  {lastAck.priority_score}) • <strong>Status:</strong>{' '}
-                  {lastAck.reporter_message}
+                  <strong>Priority:</strong>{' '}
+                  <span className="font-mono-dm">{lastAck.priority}</span> (score{' '}
+                  <span className="font-mono-dm">{lastAck.priority_score}</span>) •{' '}
+                  <strong>Status:</strong> {lastAck.reporter_message}
                 </div>
                 <Link
                   to={`/track/${encodeURIComponent(lastAck.ticket_id)}`}
-                  className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 font-bold text-[#4667E8] hover:underline"
                 >
                   Open Live Ticket Tracker
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             )}
@@ -388,8 +423,8 @@ export function SosFormPage() {
         )}
 
         {outboxEntries.length > 0 && (
-          <div className="mt-4 border-t border-slate-100 pt-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="mt-4 border-t-2 border-dashed border-[#25282C]/25 pt-3">
+            <h2 className="font-mono-dm text-xs font-medium uppercase tracking-wide text-[#565B63]">
               Local Outbox ({outboxEntries.length})
             </h2>
             <div className="mt-2 space-y-1.5">
@@ -402,17 +437,16 @@ export function SosFormPage() {
                   return (
                     <div
                       key={entry.packet.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#25282C]/30 bg-[#FAF5EA] px-2.5 py-1.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <span className="font-medium text-slate-700">
-                          {entry.packet.zone} •{' '}
-                          {entry.packet.type.replace('SOS_', '')}
+                        <span className="font-mono-dm font-medium text-[#25282C]">
+                          {entry.packet.zone} • {entry.packet.type.replace('SOS_', '')}
                         </span>
                         {ack && (
                           <Link
                             to={`/track/${encodeURIComponent(ack.ticket_id)}`}
-                            className="ml-2 text-[11px] font-semibold text-blue-600 hover:underline"
+                            className="ml-2 text-[11px] font-bold text-[#4667E8] hover:underline"
                           >
                             Track
                           </Link>

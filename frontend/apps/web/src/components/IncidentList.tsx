@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   Truck,
   UserCheck,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -70,26 +71,45 @@ const SUGGESTED_DEPTS: Record<ProblemType, Department[]> = {
 
 const ALL_DEPARTMENTS: Department[] = ['MEDICAL', 'FIRE', 'POLICE', 'OTHER'];
 
+function statusPhasePill(status: string): string {
+  if (status === 'DRAFT_LOCAL' || status === 'REPORTED' || status === 'TRIAGED') {
+    return 'bg-[#7057D9] text-white';
+  }
+  if (
+    status === 'ASSIGNED' ||
+    status === 'ACCEPTED' ||
+    status === 'VERIFIED' ||
+    status === 'DISPATCHED' ||
+    status === 'DEPT_CONFIRMED'
+  ) {
+    return 'bg-[#2F70D8] text-white';
+  }
+  if (status === 'RESOLVED' || status === 'AWAITING_REVIEW' || status === 'CLOSED') {
+    return 'bg-[#368564] text-white';
+  }
+  return 'bg-[#F06E57] text-white';
+}
+
 function TypeBadge({ type }: { type: ProblemType }) {
   if (type === 'MEDICAL') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-        <HeartPulse className="h-3.5 w-3.5" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#FDE4DF] px-2.5 py-0.5 text-xs font-bold text-[#25282C]">
+        <HeartPulse className="h-3.5 w-3.5 text-[#F06E57]" aria-hidden="true" />
         Medical
       </span>
     );
   }
   if (type === 'FIRE_SMOKE') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
-        <Flame className="h-3.5 w-3.5" />
+      <span className="inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#F06E57] px-2.5 py-0.5 text-xs font-bold text-white">
+        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
         Fire / Smoke
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-      <ShieldAlert className="h-3.5 w-3.5" />
+    <span className="inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#F6D96F] px-2.5 py-0.5 text-xs font-bold text-[#25282C]">
+      <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
       {type.replace(/_/g, ' ')}
     </span>
   );
@@ -111,6 +131,7 @@ export function IncidentList({
   onOpenWarRoom,
 }: IncidentListProps) {
   const { session } = useEventShield();
+  const handoffDialogRef = useRef<HTMLDialogElement | null>(null);
   const [selectedDepts, setSelectedDepts] = useState<Record<string, Department[]>>({});
   const [dispatchModes, setDispatchModes] = useState<Record<string, DispatchLabel>>({});
   const [resolveNotes, setResolveNotes] = useState<Record<string, string>>({});
@@ -123,6 +144,16 @@ export function IncidentList({
   const [handoffCaller, setHandoffCaller] = useState(session?.name ?? 'Commander Lead');
   const [handoffRef, setHandoffRef] = useState('');
   const [handoffOutcome, setHandoffOutcome] = useState('112 operator confirmed dispatch');
+
+  useEffect(() => {
+    const dialog = handoffDialogRef.current;
+    if (!dialog) return;
+    if (handoffModal && !dialog.open) {
+      dialog.showModal();
+    } else if (!handoffModal && dialog.open) {
+      dialog.close();
+    }
+  }, [handoffModal]);
 
   async function runAction(ticketId: string, fn: () => Promise<void>) {
     setBusyId(ticketId);
@@ -149,16 +180,19 @@ export function IncidentList({
 
   if (tickets.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+      <div className="ink-card p-8 text-center text-sm font-medium text-[#565B63]">
         No incidents match the current filter.
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       {actionError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800">
+        <div
+          role="alert"
+          className="ink-card-sm bg-[#FDE4DF] p-3 text-xs font-bold text-[#25282C]"
+        >
           {actionError}
         </div>
       )}
@@ -177,96 +211,100 @@ export function IncidentList({
         return (
           <div
             key={tk.id}
-            className={`rounded-2xl border bg-white p-4 shadow-sm ${
+            className={`ink-card p-4 ${
               tk.needs_attention
-                ? 'border-red-300 ring-1 ring-red-200'
+                ? 'bg-[#FFF5F3]'
                 : tk.critical
-                  ? 'border-amber-300'
-                  : 'border-slate-200'
+                  ? 'bg-[#FFFBEF]'
+                  : 'bg-[#FFFDF8]'
             }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded-lg bg-slate-900 px-2 py-0.5 text-xs font-bold text-white">
+                <span className="font-mono-dm rounded-lg border border-[#25282C] bg-[#25282C] px-2 py-0.5 text-xs font-medium text-white">
                   {tk.zone}
                 </span>
                 <TypeBadge type={tk.type} />
                 <span
-                  className={`rounded px-2 py-0.5 text-xs font-bold ${
+                  className={`font-mono-dm rounded border border-[#25282C] px-2 py-0.5 text-xs font-medium ${
                     tk.priority === 'P1'
-                      ? 'bg-red-600 text-white'
+                      ? 'bg-[#F06E57] text-white'
                       : tk.priority === 'P2'
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-slate-100 text-slate-700'
+                        ? 'bg-[#F6D96F] text-[#25282C]'
+                        : 'bg-[#FAF5EA] text-[#25282C]'
                   }`}
                 >
                   {tk.priority} ({tk.priority_score})
                 </span>
-                <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+                <span
+                  className={`font-mono-dm rounded-full border border-[#25282C] px-2.5 py-0.5 text-[11px] font-medium ${statusPhasePill(
+                    tk.status
+                  )}`}
+                >
                   {tk.status}
                 </span>
                 {tk.level > 0 && (
-                  <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[11px] font-bold text-purple-800">
+                  <span className="font-mono-dm rounded-full border border-[#25282C] bg-[#7057D9] px-2 py-0.5 text-[11px] font-medium text-white">
                     L{tk.level}
                   </span>
                 )}
                 {tk.possible_duplicates.length > 0 && !tk.duplicate_of && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
-                    <AlertTriangle className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#F6D96F] px-2 py-0.5 text-[11px] font-bold text-[#25282C]">
+                    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                     Possible dup ({tk.possible_duplicates.length})
                   </span>
                 )}
                 {tk.duplicate_of && (
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                  <span className="font-mono-dm rounded-full border border-[#25282C] bg-[#FAF5EA] px-2 py-0.5 text-[11px] text-[#25282C]">
                     Merged → {tk.duplicate_of.slice(0, 10)}
                   </span>
                 )}
                 {tk.received_late && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                    <Clock className="h-3 w-3" />
+                  <span className="font-mono-dm inline-flex items-center gap-1 rounded-full border border-[#25282C] bg-[#FAF5EA] px-2 py-0.5 text-[11px] text-[#25282C]">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
                     Received late
                   </span>
                 )}
                 {tk.needs_attention && (
-                  <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                  <span className="rounded-full border border-[#25282C] bg-[#F06E57] px-2 py-0.5 text-[11px] font-bold text-white">
                     Reporter Needs Help
                   </span>
                 )}
               </div>
 
-              <div className="text-right text-[11px] text-slate-500">
+              <div className="font-mono-dm text-right text-[11px] text-[#565B63]">
                 <div>{new Date(tk.ts_authority).toLocaleTimeString()}</div>
-                <code className="text-[10px] text-slate-400">{tk.id.slice(0, 14)}</code>
+                <code className="text-[10px] text-[#565B63]">{tk.id.slice(0, 14)}</code>
               </div>
             </div>
 
             {(tk.landmark || tk.description) && (
-              <div className="mt-2 text-sm text-slate-800">
+              <div className="mt-2.5 text-sm text-[#25282C]">
                 {tk.landmark && (
-                  <span className="font-semibold text-slate-900">{tk.landmark}: </span>
+                  <span className="font-extrabold text-[#25282C]">{tk.landmark}: </span>
                 )}
                 {tk.description}
               </div>
             )}
 
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600">
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#565B63]">
               <span>
-                Source: <strong>{tk.source}</strong>
+                Source: <strong className="font-mono-dm text-[#25282C]">{tk.source}</strong>
               </span>
               <span>
                 Volunteer:{' '}
-                <strong>
+                <strong className="text-[#25282C]">
                   {assignedVol ? `${assignedVol.name} (${assignedVol.zone})` : tk.assigned_to ?? 'Unassigned'}
                 </strong>
               </span>
               {tk.contact_ref && (
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
-                  <Phone className="h-3 w-3" />
+                <span className="font-mono-dm inline-flex items-center gap-1 rounded-md border border-[#25282C] bg-[#B7D6C4] px-2 py-0.5 font-medium text-[#25282C]">
+                  <Phone className="h-3 w-3" aria-hidden="true" />
                   {tk.contact_ref}
                 </span>
               )}
               {tk.feedback_choice && (
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px]">
+                <span className="font-mono-dm rounded border border-[#25282C]/40 bg-[#FAF5EA] px-2 py-0.5 text-[11px] text-[#25282C]">
                   Feedback: {tk.feedback_choice}
                 </span>
               )}
@@ -277,22 +315,22 @@ export function IncidentList({
                 {Object.entries(tk.dept_status).map(([deptName, entry]) => (
                   <div
                     key={deptName}
-                    className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs"
+                    className="flex items-center gap-2 rounded-lg border border-[#25282C] bg-[#FAF5EA] px-2.5 py-1 text-xs"
                   >
-                    <span className="font-bold text-slate-800">{deptName}</span>
+                    <span className="font-extrabold text-[#25282C]">{deptName}</span>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`font-mono-dm rounded border border-[#25282C]/50 px-1.5 py-0.5 text-[10px] font-medium ${
                         entry.status === 'CONFIRMED'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-[#B7D6C4] text-[#25282C]'
                           : entry.status === 'REQUEST_SENT'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-slate-200 text-slate-700'
+                            ? 'bg-[#F6D96F] text-[#25282C]'
+                            : 'bg-white text-[#25282C]'
                       }`}
                     >
                       {entry.status}
                     </span>
                     {entry.external && (
-                      <span className="text-[10px] font-semibold text-red-700">EXT</span>
+                      <span className="font-mono-dm text-[10px] font-bold text-[#F06E57]">EXT</span>
                     )}
                     {tk.status === 'DISPATCHED' && entry.status !== 'CONFIRMED' && (
                       <button
@@ -303,7 +341,7 @@ export function IncidentList({
                             onConfirmDept(tk.id, deptName as Department, 'MANUAL')
                           )
                         }
-                        className="rounded bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-blue-700"
+                        className="ink-btn rounded bg-[#4667E8] px-2 py-0.5 text-[11px] font-bold text-white"
                       >
                         Confirm
                       </button>
@@ -314,32 +352,33 @@ export function IncidentList({
             )}
 
             {/* Commander Controls */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#25282C]/20 pt-3">
               <div className="flex flex-wrap items-center gap-2">
                 {(tk.status === 'ASSIGNED' || tk.status === 'TRIAGED') && (
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => void runAction(tk.id, () => onAccept(tk.id))}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-100"
+                    className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#DBEAFE] px-2.5 py-1 text-xs font-bold text-[#25282C]"
                   >
-                    <UserCheck className="h-3.5 w-3.5" />
+                    <UserCheck className="h-3.5 w-3.5 text-[#2F70D8]" aria-hidden="true" />
                     Accept
                   </button>
                 )}
 
                 {canFastVerify && (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1">
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#25282C] bg-[#FAF5EA] px-2 py-1">
                     {ALL_DEPARTMENTS.map((d) => {
                       const checked = pickedDepts.includes(d);
                       return (
                         <label
                           key={d}
-                          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-slate-700"
+                          className="font-mono-dm inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#25282C]"
                         >
                           <input
                             type="checkbox"
                             checked={checked}
+                            className="accent-[#4667E8]"
                             onChange={(e) => {
                               const next = e.target.checked
                                 ? [...pickedDepts, d]
@@ -357,7 +396,7 @@ export function IncidentList({
                       onClick={() =>
                         void runAction(tk.id, () => onVerify(tk.id, pickedDepts))
                       }
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="ink-btn inline-flex min-h-[30px] items-center gap-1 rounded-md bg-[#4667E8] px-2.5 py-1 text-xs font-bold text-white"
                     >
                       Verify
                     </button>
@@ -375,7 +414,7 @@ export function IncidentList({
                           [tk.id]: e.target.value as DispatchLabel,
                         }))
                       }
-                      className="min-h-[34px] rounded-lg border border-slate-300 bg-white px-2 text-xs"
+                      className="ink-input font-mono-dm min-h-[34px] px-2 text-xs font-medium"
                     >
                       <option value="DEMO">DEMO</option>
                       <option value="MANUAL">MANUAL</option>
@@ -387,9 +426,9 @@ export function IncidentList({
                       onClick={() =>
                         void runAction(tk.id, () => onDispatch(tk.id, dispatchMode))
                       }
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                      className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#2F70D8] px-3 py-1 text-xs font-bold text-white"
                     >
-                      <Truck className="h-3.5 w-3.5" />
+                      <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                       Dispatch
                     </button>
                   </div>
@@ -400,9 +439,9 @@ export function IncidentList({
                     type="button"
                     disabled={isBusy}
                     onClick={() => void openHandoff(tk)}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700"
+                    className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#F06E57] px-3 py-1 text-xs font-bold text-white"
                   >
-                    <PhoneCall className="h-3.5 w-3.5" />
+                    <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                     112 Hand-off
                   </button>
                 )}
@@ -411,12 +450,13 @@ export function IncidentList({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <input
                       type="text"
+                      aria-label="Resolution proof notes"
                       placeholder="Resolution proof notes..."
                       value={resolveNotes[tk.id] ?? ''}
                       onChange={(e) =>
                         setResolveNotes((prev) => ({ ...prev, [tk.id]: e.target.value }))
                       }
-                      className="min-h-[34px] rounded-lg border border-slate-300 px-2.5 text-xs"
+                      className="ink-input min-h-[34px] px-2.5 text-xs"
                     />
                     <button
                       type="button"
@@ -429,9 +469,9 @@ export function IncidentList({
                           )
                         )
                       }
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                      className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#368564] px-3 py-1 text-xs font-bold text-white"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Mark Resolved
                     </button>
                   </div>
@@ -446,9 +486,9 @@ export function IncidentList({
                         onClose(tk.id, 'RESOLVED', 'Verified closed by commander')
                       )
                     }
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#368564] px-3 py-1 text-xs font-bold text-white"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Close Ticket
                   </button>
                 )}
@@ -458,21 +498,19 @@ export function IncidentList({
                     type="button"
                     disabled={isBusy}
                     onClick={() => {
-                      const reason = window.prompt('Reason to re-open ticket:', 'Reporter still needs help');
+                      const reason = window.prompt('Reason for re-opening ticket:');
                       if (reason && reason.trim()) {
                         void runAction(tk.id, () => onReopen(tk.id, reason.trim()));
                       }
                     }}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                    className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#F6D96F] px-3 py-1 text-xs font-bold text-[#25282C]"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Reopen
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Re-open (+1 Level)
                   </button>
                 )}
-              </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                {!tk.locked && tk.possible_duplicates.length > 0 && (
+                {tk.possible_duplicates.length > 0 && !tk.duplicate_of && !tk.locked && (
                   <button
                     type="button"
                     disabled={isBusy}
@@ -481,30 +519,40 @@ export function IncidentList({
                         onMergeDuplicate(
                           tk.id,
                           tk.possible_duplicates[0],
-                          'Merged duplicate via dashboard'
+                          'Confirmed duplicate in commander dashboard'
                         )
                       )
                     }
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                    className="ink-btn inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#FAF5EA] px-2.5 py-1 text-xs font-bold text-[#25282C]"
                   >
-                    <GitMerge className="h-3.5 w-3.5" />
-                    Merge Dup
+                    <GitMerge className="h-3.5 w-3.5 text-[#7057D9]" aria-hidden="true" />
+                    Merge into {tk.possible_duplicates[0].slice(0, 8)}
                   </button>
                 )}
+              </div>
 
-                {!tk.locked && tk.priority !== 'P1' && (
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() =>
-                      void runAction(tk.id, () =>
-                        onOverridePriority(tk.id, 'P1', 'Escalated to P1 by commander')
-                      )
-                    }
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+              <div className="flex items-center gap-1.5">
+                {!tk.locked && (
+                  <select
+                    aria-label="Override priority"
+                    value={tk.priority}
+                    onChange={(e) => {
+                      const nextP = e.target.value as Priority;
+                      const reason = window.prompt(
+                        `Reason to change priority from ${tk.priority} to ${nextP}:`
+                      );
+                      if (reason && reason.trim()) {
+                        void runAction(tk.id, () =>
+                          onOverridePriority(tk.id, nextP, reason.trim())
+                        );
+                      }
+                    }}
+                    className="ink-input font-mono-dm min-h-[32px] px-2 text-[11px] font-medium"
                   >
-                    Escalate P1
-                  </button>
+                    <option value="P1">P1</option>
+                    <option value="P2">P2</option>
+                    <option value="P3">P3</option>
+                  </select>
                 )}
 
                 {!tk.locked && (
@@ -512,16 +560,16 @@ export function IncidentList({
                     type="button"
                     disabled={isBusy}
                     onClick={() => {
-                      const reason = window.prompt('False alarm reason:', 'Verified false alarm');
+                      const reason = window.prompt('False alarm reason (required):');
                       if (reason && reason.trim()) {
                         void runAction(tk.id, () =>
                           onClose(tk.id, 'FALSE_ALARM', reason.trim())
                         );
                       }
                     }}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                    className="ink-btn inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-bold text-[#25282C]"
                   >
-                    <XCircle className="h-3.5 w-3.5" />
+                    <XCircle className="h-3.5 w-3.5 text-[#F06E57]" aria-hidden="true" />
                     False Alarm
                   </button>
                 )}
@@ -529,9 +577,9 @@ export function IncidentList({
                 <button
                   type="button"
                   onClick={() => onOpenWarRoom(tk.id)}
-                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+                  className="ink-btn inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-[#F6D96F] px-2.5 py-1 text-[11px] font-bold text-[#25282C]"
                 >
-                  <MessageSquare className="h-3.5 w-3.5 text-blue-600" />
+                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   War Room
                 </button>
               </div>
@@ -540,50 +588,79 @@ export function IncidentList({
         );
       })}
 
-      {/* 112 Hand-off Modal */}
-      {handoffModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900">
-              112 Emergency Hand-off Script
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Read this script when calling 112, then log the manual confirmation.
-            </p>
+      {/* 112 Hand-off Native Top-Layer Modal */}
+      <dialog
+        ref={handoffDialogRef}
+        aria-labelledby="handoff-dialog-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          setHandoffModal(null);
+        }}
+        className="es-dialog w-full max-w-lg"
+      >
+        {handoffModal && (
+          <div className="ink-card bg-[#FFFDF8] p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h1 id="handoff-dialog-title" className="text-base font-extrabold text-[#25282C]">
+                  112 Emergency Hand-off Script
+                </h1>
+                <p className="mt-0.5 text-xs text-[#565B63]">
+                  Read this script when calling 112, then log the manual confirmation.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close 112 hand-off dialog"
+                onClick={() => setHandoffModal(null)}
+                className="ink-btn rounded-lg bg-[#FAF5EA] p-1.5 text-[#25282C]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
 
             {handoffModal.card && (
-              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-950">
+              <div className="ink-card-sm font-mono-dm mt-3 bg-[#FDE4DF] p-3 text-xs text-[#25282C]">
                 {handoffModal.card.script}
               </div>
             )}
 
             <div className="mt-3 space-y-2.5 text-xs">
               <div>
-                <label className="font-semibold text-slate-700">Caller Name</label>
+                <label htmlFor="handoff-caller" className="font-bold text-[#25282C]">
+                  Caller Name
+                </label>
                 <input
+                  id="handoff-caller"
                   type="text"
                   value={handoffCaller}
                   onChange={(e) => setHandoffCaller(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  className="ink-input mt-1 w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-700">112 Reference Number</label>
+                <label htmlFor="handoff-ref" className="font-bold text-[#25282C]">
+                  112 Reference Number
+                </label>
                 <input
+                  id="handoff-ref"
                   type="text"
                   placeholder="e.g. CAD-112-904"
                   value={handoffRef}
                   onChange={(e) => setHandoffRef(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  className="ink-input font-mono-dm mt-1 w-full px-3 py-2"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-700">Call Outcome</label>
+                <label htmlFor="handoff-outcome" className="font-bold text-[#25282C]">
+                  Call Outcome
+                </label>
                 <input
+                  id="handoff-outcome"
                   type="text"
                   value={handoffOutcome}
                   onChange={(e) => setHandoffOutcome(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  className="ink-input mt-1 w-full px-3 py-2"
                 />
               </div>
             </div>
@@ -592,7 +669,7 @@ export function IncidentList({
               <button
                 type="button"
                 onClick={() => setHandoffModal(null)}
-                className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700"
+                className="ink-btn rounded-xl bg-[#FFFDF8] px-3.5 py-2 text-xs font-bold text-[#25282C]"
               >
                 Cancel
               </button>
@@ -610,14 +687,14 @@ export function IncidentList({
                     })
                   );
                 }}
-                className="rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                className="ink-btn rounded-xl bg-[#F06E57] px-4 py-2 text-xs font-bold text-white"
               >
                 Log 112 Confirmation
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </div>
   );
 }

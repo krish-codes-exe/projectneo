@@ -13,7 +13,11 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Optional
 
-import httpx
+try:
+    import httpx
+except ImportError:
+    httpx = None  # type: ignore[assignment]
+    import requests
 
 logger = logging.getLogger("eventshield.supabase")
 
@@ -72,14 +76,17 @@ class SupabaseSyncService:
         url = f"{self.base_url}/rest/v1/{table}"
         params = {"on_conflict": on_conflict} if on_conflict else None
         try:
-            with httpx.Client(timeout=8.0) as client:
-                resp = client.post(url, params=params, headers=self._headers(prefer), json=payload)
-                if resp.status_code >= 400:
-                    self.last_error = f"{table} HTTP {resp.status_code}: {resp.text[:200]}"
-                    logger.warning("Supabase sync failed for %s: %s", table, self.last_error)
-                else:
-                    self.last_error = None
-                    self.synced_count += 1
+            if httpx is not None:
+                with httpx.Client(timeout=8.0) as client:
+                    resp = client.post(url, params=params, headers=self._headers(prefer), json=payload)
+            else:
+                resp = requests.post(url, params=params, headers=self._headers(prefer), json=payload, timeout=8.0)
+            if resp.status_code >= 400:
+                self.last_error = f"{table} HTTP {resp.status_code}: {resp.text[:200]}"
+                logger.warning("Supabase sync failed for %s: %s", table, self.last_error)
+            else:
+                self.last_error = None
+                self.synced_count += 1
         except Exception as exc:
             self.last_error = f"{table}: {exc}"
             logger.warning("Supabase sync error for %s: %s", table, exc)
