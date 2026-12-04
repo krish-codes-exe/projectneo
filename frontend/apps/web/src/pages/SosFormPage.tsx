@@ -146,8 +146,8 @@ export function SosFormPage() {
   const activeZoneName = zones.find((z) => z.id === zone)?.name ?? zone;
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-6">
-      <div className="mb-3 flex items-center justify-between px-1">
+    <main className="mx-auto max-w-4xl px-4 py-4">
+      <div className="mb-2 flex items-center justify-between px-1">
         <span className="font-mono-dm inline-flex items-center gap-1.5 rounded-full border border-[#25282C] bg-[#7057D9] px-2.5 py-0.5 text-[11px] font-medium text-white">
           01 • CAPTURE
         </span>
@@ -156,241 +156,252 @@ export function SosFormPage() {
         </span>
       </div>
 
-      <div className="ink-card p-5 sm:p-6">
+      <div className="ink-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-mono-dm inline-flex items-center gap-1.5 rounded-full border border-[#25282C] bg-[#FAF5EA] px-3 py-1 text-xs font-medium text-[#25282C]">
-            <MapPin className="h-3.5 w-3.5 text-[#7057D9]" aria-hidden="true" />
-            <span>{activeZoneName}</span>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#25282C] sm:text-2xl">
+              <span className="hand-underline">{t('sosTitle')}</span>
+            </h1>
+            <p className="text-xs text-[#565B63]">{t('sosSubtitle')}</p>
           </div>
 
-          <Link
-            to={`/register?zone=${encodeURIComponent(zone)}`}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#4667E8] hover:underline"
-          >
-            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-            {session?.profile ? session.profile.name : 'Add Contact Info'}
-          </Link>
-        </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="font-mono-dm inline-flex items-center gap-1.5 rounded-full border border-[#25282C] bg-[#FAF5EA] px-3 py-1 text-xs font-medium text-[#25282C]">
+              <MapPin className="h-3.5 w-3.5 text-[#7057D9]" aria-hidden="true" />
+              <span>{activeZoneName}</span>
+            </div>
 
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#25282C]">
-          <span className="hand-underline">{t('sosTitle')}</span>
-        </h1>
-        <p className="mt-1 text-xs text-[#565B63]">{t('sosSubtitle')}</p>
+            <Link
+              to={`/register?zone=${encodeURIComponent(zone)}`}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#4667E8] hover:underline"
+            >
+              <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              {session?.profile ? session.profile.name : 'Add Contact Info'}
+            </Link>
+          </div>
+        </div>
 
         {error && (
           <div
             role="alert"
-            className="ink-card-sm mt-3 flex items-start gap-2 bg-[#FDE4DF] p-3 text-xs font-semibold text-[#25282C]"
+            className="ink-card-sm mt-3 flex items-start gap-2 bg-[#FDE4DF] p-2.5 text-xs font-semibold text-[#25282C]"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#F06E57]" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSend} className="mt-4 space-y-4">
-          {/* Zone selector (populated from /api/zones) */}
-          <div>
-            <label htmlFor="sos-zone" className="block text-xs font-bold text-[#25282C]">
-              Venue Zone
-            </label>
-            <select
-              id="sos-zone"
-              value={zone}
-              onChange={(e) => setZone(e.target.value)}
-              className="ink-input mt-1 w-full px-3 py-2 text-sm font-semibold"
-            >
-              {zones.length > 0 ? (
-                zones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.name} ({z.id})
-                  </option>
-                ))
-              ) : (
-                <option value={zone}>{zone}</option>
-              )}
-            </select>
-          </div>
-
-          {/* Three large tap-target primary buttons */}
-          <div className="grid grid-cols-3 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedType('MEDICAL');
-                setIsOtherSelected(false);
-              }}
-              aria-pressed={selectedType === 'MEDICAL' && !isOtherSelected}
-              className={`ink-btn flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-xs font-extrabold ${
-                selectedType === 'MEDICAL' && !isOtherSelected
-                  ? 'bg-[#F06E57] text-white'
-                  : 'bg-[#FAF5EA] text-[#25282C]'
-              }`}
-            >
-              <HeartPulse
-                className={`h-6 w-6 ${
-                  selectedType === 'MEDICAL' && !isOtherSelected ? 'text-white' : 'text-[#F06E57]'
-                }`}
-                aria-hidden="true"
-              />
-              <span>{t('medical')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedType('FIRE_SMOKE');
-                setIsOtherSelected(false);
-              }}
-              aria-pressed={selectedType === 'FIRE_SMOKE' && !isOtherSelected}
-              className={`ink-btn flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-xs font-extrabold ${
-                selectedType === 'FIRE_SMOKE' && !isOtherSelected
-                  ? 'bg-[#F06E57] text-white'
-                  : 'bg-[#FAF5EA] text-[#25282C]'
-              }`}
-            >
-              <Flame
-                className={`h-6 w-6 ${
-                  selectedType === 'FIRE_SMOKE' && !isOtherSelected ? 'text-white' : 'text-[#F06E57]'
-                }`}
-                aria-hidden="true"
-              />
-              <span>{t('fire')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedType('SECURITY');
-                setIsOtherSelected(false);
-              }}
-              aria-pressed={selectedType === 'SECURITY' && !isOtherSelected}
-              className={`ink-btn flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl p-3 text-xs font-extrabold ${
-                selectedType === 'SECURITY' && !isOtherSelected
-                  ? 'bg-[#F6D96F] text-[#25282C]'
-                  : 'bg-[#FAF5EA] text-[#25282C]'
-              }`}
-            >
-              <ShieldAlert className="h-6 w-6 text-[#25282C]" aria-hidden="true" />
-              <span>{t('security')}</span>
-            </button>
-          </div>
-
-          {/* Secondary Problem Types */}
-          <div className="flex flex-wrap gap-1.5">
-            {SECONDARY_TYPES.map((item) => {
-              const active = item.isOther
-                ? isOtherSelected
-                : selectedType === item.type && !isOtherSelected;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setSelectedType(item.type);
-                    setIsOtherSelected(Boolean(item.isOther));
-                  }}
-                  className={`ink-btn font-mono-dm rounded-full px-3 py-1 text-[11px] font-medium ${
-                    active
-                      ? 'bg-[#7057D9] text-white'
-                      : 'bg-[#FFFDF8] text-[#25282C]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2">
+        <form onSubmit={handleSend} className="mt-4 grid gap-4 md:grid-cols-12">
+          {/* Left column: Zone & Incident Type */}
+          <div className="space-y-3 md:col-span-6">
             <div>
-              <label htmlFor="sos-name" className="block text-xs font-bold text-[#25282C]">
-                Your Name
+              <label htmlFor="sos-zone" className="block text-xs font-bold text-[#25282C]">
+                Venue Zone
               </label>
-              <input
-                id="sos-name"
-                type="text"
-                maxLength={80}
-                value={reporterName}
-                onChange={(e) => setReporterName(e.target.value)}
-                placeholder="Enter your full name"
-                className="ink-input mt-1 w-full px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="sos-phone" className="block text-xs font-bold text-[#25282C]">
-                Callback Phone <span className="text-[#F06E57]">*</span>
-              </label>
-              <input
-                id="sos-phone"
-                type="tel"
-                required
-                maxLength={32}
-                value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
-                placeholder="+91 98765 43210"
-                className="ink-input mt-1 w-full px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="sos-landmark" className="block text-xs font-semibold text-[#565B63]">
-              Landmark (optional)
-            </label>
-            <input
-              id="sos-landmark"
-              type="text"
-              maxLength={120}
-              value={landmark}
-              onChange={(e) => setLandmark(e.target.value)}
-              placeholder="Near water kiosk..."
-              className="ink-input mt-1 w-full px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between text-xs text-[#565B63]">
-              <label
-                htmlFor="sos-note"
-                className={isOtherSelected ? 'font-bold text-[#25282C]' : 'font-medium'}
+              <select
+                id="sos-zone"
+                value={zone}
+                onChange={(e) => setZone(e.target.value)}
+                className="ink-input mt-1 w-full px-3 py-2 text-sm font-semibold"
               >
-                {isOtherSelected ? (
-                  <>
-                    Describe your issue <span className="text-[#F06E57]">*</span>
-                  </>
+                {zones.length > 0 ? (
+                  zones.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.name} ({z.id})
+                    </option>
+                  ))
                 ) : (
-                  'Optional details (no names or phone numbers)'
+                  <option value={zone}>{zone}</option>
                 )}
-              </label>
-              <span className="font-mono-dm">
-                {note.length}/{MAX_PAYLOAD_CHARS}
-              </span>
+              </select>
             </div>
-            <textarea
-              id="sos-note"
-              rows={isOtherSelected ? 3 : 2}
-              required={isOtherSelected}
-              maxLength={MAX_PAYLOAD_CHARS}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder={
-                isOtherSelected
-                  ? 'Please describe your issue clearly...'
-                  : t('notePlaceholder')
-              }
-              className="ink-input mt-1 w-full px-3 py-2 text-sm"
-            />
+
+            {/* Three large tap-target primary buttons */}
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedType('MEDICAL');
+                  setIsOtherSelected(false);
+                }}
+                aria-pressed={selectedType === 'MEDICAL' && !isOtherSelected}
+                className={`ink-btn flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl p-2.5 text-xs font-extrabold ${
+                  selectedType === 'MEDICAL' && !isOtherSelected
+                    ? 'bg-[#F06E57] text-white'
+                    : 'bg-[#FAF5EA] text-[#25282C]'
+                }`}
+              >
+                <HeartPulse
+                  className={`h-6 w-6 ${
+                    selectedType === 'MEDICAL' && !isOtherSelected ? 'text-white' : 'text-[#F06E57]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{t('medical')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedType('FIRE_SMOKE');
+                  setIsOtherSelected(false);
+                }}
+                aria-pressed={selectedType === 'FIRE_SMOKE' && !isOtherSelected}
+                className={`ink-btn flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl p-2.5 text-xs font-extrabold ${
+                  selectedType === 'FIRE_SMOKE' && !isOtherSelected
+                    ? 'bg-[#F06E57] text-white'
+                    : 'bg-[#FAF5EA] text-[#25282C]'
+                }`}
+              >
+                <Flame
+                  className={`h-6 w-6 ${
+                    selectedType === 'FIRE_SMOKE' && !isOtherSelected ? 'text-white' : 'text-[#F06E57]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{t('fire')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedType('SECURITY');
+                  setIsOtherSelected(false);
+                }}
+                aria-pressed={selectedType === 'SECURITY' && !isOtherSelected}
+                className={`ink-btn flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl p-2.5 text-xs font-extrabold ${
+                  selectedType === 'SECURITY' && !isOtherSelected
+                    ? 'bg-[#F6D96F] text-[#25282C]'
+                    : 'bg-[#FAF5EA] text-[#25282C]'
+                }`}
+              >
+                <ShieldAlert className="h-6 w-6 text-[#25282C]" aria-hidden="true" />
+                <span>{t('security')}</span>
+              </button>
+            </div>
+
+            {/* Secondary Problem Types */}
+            <div className="flex flex-wrap gap-1.5">
+              {SECONDARY_TYPES.map((item) => {
+                const active = item.isOther
+                  ? isOtherSelected
+                  : selectedType === item.type && !isOtherSelected;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedType(item.type);
+                      setIsOtherSelected(Boolean(item.isOther));
+                    }}
+                    className={`ink-btn font-mono-dm rounded-full px-3 py-1 text-[11px] font-medium ${
+                      active
+                        ? 'bg-[#7057D9] text-white'
+                        : 'bg-[#FFFDF8] text-[#25282C]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={sending}
-            className="ink-btn flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#F06E57] px-5 py-3.5 text-base font-extrabold text-white"
-          >
-            <Send className="h-5 w-5" aria-hidden="true" />
-            {sending ? 'Saving...' : t('sendSos')}
-          </button>
+          {/* Right column: Reporter Contact, Location Details & Send */}
+          <div className="flex flex-col justify-between space-y-3 md:col-span-6">
+            <div className="space-y-3">
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="sos-name" className="block text-xs font-bold text-[#25282C]">
+                    Your Name
+                  </label>
+                  <input
+                    id="sos-name"
+                    type="text"
+                    maxLength={80}
+                    value={reporterName}
+                    onChange={(e) => setReporterName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="ink-input mt-1 w-full px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sos-phone" className="block text-xs font-bold text-[#25282C]">
+                    Callback Phone <span className="text-[#F06E57]">*</span>
+                  </label>
+                  <input
+                    id="sos-phone"
+                    type="tel"
+                    required
+                    maxLength={32}
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="ink-input mt-1 w-full px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="sos-landmark" className="block text-xs font-semibold text-[#565B63]">
+                  Landmark (optional)
+                </label>
+                <input
+                  id="sos-landmark"
+                  type="text"
+                  maxLength={120}
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                  placeholder="Near water kiosk..."
+                  className="ink-input mt-1 w-full px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs text-[#565B63]">
+                  <label
+                    htmlFor="sos-note"
+                    className={isOtherSelected ? 'font-bold text-[#25282C]' : 'font-medium'}
+                  >
+                    {isOtherSelected ? (
+                      <>
+                        Describe your issue <span className="text-[#F06E57]">*</span>
+                      </>
+                    ) : (
+                      'Optional details (no names or phone numbers)'
+                    )}
+                  </label>
+                  <span className="font-mono-dm">
+                    {note.length}/{MAX_PAYLOAD_CHARS}
+                  </span>
+                </div>
+                <textarea
+                  id="sos-note"
+                  rows={2}
+                  required={isOtherSelected}
+                  maxLength={MAX_PAYLOAD_CHARS}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={
+                    isOtherSelected
+                      ? 'Please describe your issue clearly...'
+                      : t('notePlaceholder')
+                  }
+                  className="ink-input mt-1 w-full px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={sending}
+              className="ink-btn flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#F06E57] px-5 py-3 text-base font-extrabold text-white"
+            >
+              <Send className="h-5 w-5" aria-hidden="true" />
+              {sending ? 'Saving...' : t('sendSos')}
+            </button>
+          </div>
         </form>
 
         {lastEntry && (

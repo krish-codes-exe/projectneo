@@ -60,8 +60,8 @@ export function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-8">
-      <div className="ink-card p-6">
+    <main className="mx-auto max-w-3xl px-4 py-6">
+      <div className="ink-card p-5 sm:p-6">
         <div className="flex items-center gap-3">
           <span className="ink-btn flex h-10 w-10 items-center justify-center rounded-xl bg-[#4667E8] text-white">
             <KeyRound className="h-5 w-5" aria-hidden="true" />
@@ -84,71 +84,73 @@ export function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          <div>
-            <label htmlFor="login-actor" className="block text-xs font-bold text-[#25282C]">
-              Actor ID
-            </label>
-            <input
-              id="login-actor"
-              type="text"
-              required
-              value={actorId}
-              onChange={(e) => setActorId(e.target.value)}
-              placeholder="cmd_lead, vol_1, dept_med..."
-              className="ink-input font-mono-dm mt-1 w-full px-3 py-2.5 text-sm"
-            />
-          </div>
-          <div>
-            <label htmlFor="login-pin" className="block text-xs font-bold text-[#25282C]">
-              PIN
-            </label>
-            <input
-              id="login-pin"
-              type="password"
-              required
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              placeholder="••••"
-              className="ink-input font-mono-dm mt-1 w-full px-3 py-2.5 text-sm"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="ink-btn min-h-[44px] w-full rounded-xl bg-[#4667E8] px-4 py-2.5 text-sm font-bold text-white"
-          >
-            {loading ? 'Signing in...' : 'Sign in to Authority Node'}
-          </button>
-        </form>
+        <div className="mt-4 grid gap-6 md:grid-cols-12">
+          <form onSubmit={handleSubmit} className="space-y-3.5 md:col-span-5">
+            <div>
+              <label htmlFor="login-actor" className="block text-xs font-bold text-[#25282C]">
+                Actor ID
+              </label>
+              <input
+                id="login-actor"
+                type="text"
+                required
+                value={actorId}
+                onChange={(e) => setActorId(e.target.value)}
+                placeholder="cmd_lead, vol_1, dept_med..."
+                className="ink-input font-mono-dm mt-1 w-full px-3 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="login-pin" className="block text-xs font-bold text-[#25282C]">
+                PIN
+              </label>
+              <input
+                id="login-pin"
+                type="password"
+                required
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="••••"
+                className="ink-input font-mono-dm mt-1 w-full px-3 py-2.5 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="ink-btn min-h-[44px] w-full rounded-xl bg-[#4667E8] px-4 py-2.5 text-sm font-bold text-white"
+            >
+              {loading ? 'Signing in...' : 'Sign in to Authority Node'}
+            </button>
+          </form>
 
-        <div className="mt-5 border-t-2 border-dashed border-[#25282C]/25 pt-4">
-          <div className="mb-2.5 flex items-center justify-between text-xs font-bold text-[#25282C]">
-            <span className="inline-flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-[#4667E8]" aria-hidden="true" />
-              Seeded Demo Actors (1-Click Login)
-            </span>
-            <span className="font-hand text-base text-[#565B63]">tap to enter</span>
-          </div>
-          <div className="grid gap-2">
-            {DEMO_ACTORS.map((actor) => (
-              <button
-                key={actor.actorId}
-                type="button"
-                disabled={loading}
-                onClick={() => void handleQuickLogin(actor.actorId, actor.pin)}
-                className="ink-btn flex min-h-[38px] items-center justify-between gap-2 rounded-xl bg-[#FAF5EA] px-3 py-2 text-left text-xs font-semibold text-[#25282C]"
-              >
-                <span>{actor.label}</span>
-                <span
-                  className={`font-mono-dm shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-                    ROLE_CHIP[actor.role] ?? 'bg-[#25282C] text-white'
-                  }`}
+          <div className="border-t-2 border-dashed border-[#25282C]/25 pt-4 md:col-span-7 md:border-l-2 md:border-t-0 md:pl-6 md:pt-0">
+            <div className="mb-2.5 flex items-center justify-between text-xs font-bold text-[#25282C]">
+              <span className="inline-flex items-center gap-1.5">
+                <Shield className="h-3.5 w-3.5 text-[#4667E8]" aria-hidden="true" />
+                Seeded Demo Actors (1-Click Login)
+              </span>
+              <span className="font-hand text-base text-[#565B63]">tap to enter</span>
+            </div>
+            <div className="grid gap-2">
+              {DEMO_ACTORS.map((actor) => (
+                <button
+                  key={actor.actorId}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void handleQuickLogin(actor.actorId, actor.pin)}
+                  className="ink-btn flex min-h-[38px] items-center justify-between gap-2 rounded-xl bg-[#FAF5EA] px-3 py-2 text-left text-xs font-semibold text-[#25282C]"
                 >
-                  {actor.role}
-                </span>
-              </button>
-            ))}
+                  <span>{actor.label}</span>
+                  <span
+                    className={`font-mono-dm shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                      ROLE_CHIP[actor.role] ?? 'bg-[#25282C] text-white'
+                    }`}
+                  >
+                    {actor.role}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

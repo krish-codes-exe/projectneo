@@ -74,7 +74,7 @@ export function TrackTicketPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-6">
+    <main className="mx-auto max-w-2xl px-4 py-6">
       <div className="mb-2 flex items-center justify-between px-1">
         <span className="font-mono-dm rounded-full border border-[#25282C] bg-[#368564] px-2.5 py-0.5 text-[11px] font-medium text-white">
           PUBLIC TRACKER
